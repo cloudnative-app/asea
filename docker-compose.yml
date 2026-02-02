@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  asea-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asea-app
+    ports:
+      - "8501:8501"  # Streamlit
+      - "8000:8000"  # FastAPI (필요 시)
+    volumes:
+      - ./data:/app/data
+      - ./src:/app/src
+      - ./.env:/app/.env
+    environment:
+      - PYTHONPATH=/app
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 선택적: 별도 FastAPI 서버 (필요 시)
+  # asea-api:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+  #   container_name: asea-api
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./src:/app/src
+  #     - ./.env:/app/.env
+  #   environment:
+  #     - PYTHONPATH=/app
+  #   env_file:
+  #     - .env
+  #   restart: unless-stopped
